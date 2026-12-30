@@ -45,28 +45,38 @@ try{
  if(readingModes.includes(saved))mode=saved
 }catch{}
 let frame;
-function hideControls(){
- if(book&&!panel.open&&$('modes').hidden&&!drag&&!turn&&!readerZoomed())
-  document.body.classList.add('immersive')
-}
 function reveal(){
  document.body.classList.remove('immersive')
 }
-function toggleControls(){
- if(readerZoomed())return;
- if(document.body.classList.contains('immersive'))reveal();
- else hideControls()
-}
-panel.addEventListener('close',reveal);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'||e.key==='Tab')reveal()
 });
-stage.addEventListener('click',()=>{
- if(scrolling())toggleControls()
+// Track center taps independently of page turns, including during animations.
+let centerTap;
+function inCenter(x){
+ let bounds=paper.getBoundingClientRect();
+ return Math.abs(x-bounds.left-bounds.width/2)<=bounds.width*.25
+}
+document.addEventListener('pointerdown',()=>{centerTap=null},true);
+stage.addEventListener('pointerdown',e=>{
+ if(book&&e.isPrimary&&!e.button&&!readerZoomed()&&inCenter(e.clientX))
+  centerTap={id:e.pointerId,x:e.clientX,y:e.clientY}
+});
+function checkTap(e){
+ if(centerTap&&(e.pointerId!==centerTap.id||
+    Math.hypot(e.clientX-centerTap.x,e.clientY-centerTap.y)>=10))centerTap=null
+}
+stage.addEventListener('pointermove',checkTap);
+stage.addEventListener('pointercancel',()=>{centerTap=null});
+stage.addEventListener('pointerup',e=>{
+ checkTap(e);
+ if(centerTap&&inCenter(e.clientX)&&!readerZoomed()&&!panel.open)
+  document.body.classList.toggle('immersive');
+ centerTap=null
 });
 stage.addEventListener('scroll',()=>{
  if(!scrolling()||!book)return;
- hideControls();
+ centerTap=null;
  if(frame)return;
  frame=requestAnimationFrame(()=>{
   frame=null;
@@ -173,7 +183,7 @@ function moveGesture(x,y){
   return false
  }
  if(!drag.axis){
-  if(ax>=6&&ax>=ay*1.1)drag.axis='x';
+  if(ax>=10&&ax>=ay*1.1)drag.axis='x';
   else if(ay>=10&&ay>ax*1.2)drag.axis='y';
  }
  if(drag.axis!=='x')return false;
@@ -192,7 +202,7 @@ function endGesture(x,y){
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){
   let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
-  if(n<.3||n>.7)go(n<.3?-1:1);else toggleControls()
+  if((n<.25||n>.75)&&!inCenter(g.x))go(n<.25?-1:1)
  }
 }
 function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
@@ -329,28 +339,38 @@ try{
  if(readingModes.includes(saved))mode=saved
 }catch{}
 let frame;
-function hideControls(){
- if(book&&!panel.open&&$('modes').hidden&&!drag&&!turn&&!readerZoomed())
-  document.body.classList.add('immersive')
-}
 function reveal(){
  document.body.classList.remove('immersive')
 }
-function toggleControls(){
- if(readerZoomed())return;
- if(document.body.classList.contains('immersive'))reveal();
- else hideControls()
-}
-panel.addEventListener('close',reveal);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'||e.key==='Tab')reveal()
 });
-stage.addEventListener('click',()=>{
- if(scrolling())toggleControls()
+// Track center taps independently of page turns, including during animations.
+let centerTap;
+function inCenter(x){
+ let bounds=paper.getBoundingClientRect();
+ return Math.abs(x-bounds.left-bounds.width/2)<=bounds.width*.25
+}
+document.addEventListener('pointerdown',()=>{centerTap=null},true);
+stage.addEventListener('pointerdown',e=>{
+ if(book&&e.isPrimary&&!e.button&&!readerZoomed()&&inCenter(e.clientX))
+  centerTap={id:e.pointerId,x:e.clientX,y:e.clientY}
+});
+function checkTap(e){
+ if(centerTap&&(e.pointerId!==centerTap.id||
+    Math.hypot(e.clientX-centerTap.x,e.clientY-centerTap.y)>=10))centerTap=null
+}
+stage.addEventListener('pointermove',checkTap);
+stage.addEventListener('pointercancel',()=>{centerTap=null});
+stage.addEventListener('pointerup',e=>{
+ checkTap(e);
+ if(centerTap&&inCenter(e.clientX)&&!readerZoomed()&&!panel.open)
+  document.body.classList.toggle('immersive');
+ centerTap=null
 });
 stage.addEventListener('scroll',()=>{
  if(!scrolling()||!book)return;
- hideControls();
+ centerTap=null;
  if(frame)return;
  frame=requestAnimationFrame(()=>{
   frame=null;
@@ -457,7 +477,7 @@ function moveGesture(x,y){
   return false
  }
  if(!drag.axis){
-  if(ax>=6&&ax>=ay*1.1)drag.axis='x';
+  if(ax>=10&&ax>=ay*1.1)drag.axis='x';
   else if(ay>=10&&ay>ax*1.2)drag.axis='y';
  }
  if(drag.axis!=='x')return false;
@@ -476,7 +496,7 @@ function endGesture(x,y){
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){
   let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
-  if(n<.3||n>.7)go(n<.3?-1:1);else toggleControls()
+  if((n<.25||n>.75)&&!inCenter(g.x))go(n<.25?-1:1)
  }
 }
 function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
