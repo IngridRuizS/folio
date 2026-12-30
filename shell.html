@@ -5,6 +5,9 @@
 @media(max-height:500px){header{display:none}#reader{height:100dvh;grid-template-rows:1fr 59px}#stage{margin-top:6px}#modes{bottom:58px}}
 body #reader{position:fixed;inset:0;height:100dvh;display:block}
 body #stage{height:100%;margin:0}
+@media(min-width:681px) and (min-height:501px) and (hover:hover) and (pointer:fine){
+ body #stage{position:absolute;inset:84px 0 80px;height:auto}
+}
 body>header{position:fixed;inset:0 0 auto;z-index:4}
 #reader footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:100%;pointer-events:none}
 #bar,#modes{pointer-events:auto}
