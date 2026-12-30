@@ -58,6 +58,10 @@ function beginGesture(x,y,touch,id){
 function moveGesture(x,y){
  if(!drag||busy)return false;
  let dx=drag.x-x,dy=drag.y-y,ax=Math.abs(dx),ay=Math.abs(dy);
+ if(drag.touch&&ay>=7&&ax<ay*1.5){
+  drag.axis='y';
+  return false
+ }
  if(!drag.axis){
   if(ax>=6&&ax>=ay*1.1)drag.axis='x';
   else if(ay>=10&&ay>ax*1.2)drag.axis='y';
@@ -90,19 +94,31 @@ stage.onpointermove=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)moveGesture(
 stage.onpointerup=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)endGesture(e.clientX,e.clientY)};
 stage.onpointercancel=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)cancelGesture()};
 stage.onlostpointercapture=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)cancelGesture()};
+function readerZoomed(){return window.visualViewport?.scale>1.01}
+function updateReaderZoom(){
+ stage.style.touchAction=readerZoomed()?'auto':'';
+ if(readerZoomed()&&drag?.touch)cancelGesture()
+}
+window.visualViewport?.addEventListener('resize',updateReaderZoom);
+updateReaderZoom();
+document.addEventListener('touchstart',e=>{
+ if(drag?.touch&&e.touches.length>1)cancelGesture()
+},{capture:true,passive:true});
 stage.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){if(drag?.touch)cancelGesture();return}
- if(window.visualViewport&&window.visualViewport.scale>1.05)return;
+ if(readerZoomed())return;
  let t=e.changedTouches[0];if(t)beginGesture(t.clientX,t.clientY,true,t.identifier)
 },{passive:true});
 stage.addEventListener('touchmove',e=>{
  if(!drag?.touch)return;
+ if(readerZoomed())return cancelGesture();
  if(e.touches.length!==1){cancelGesture();return}
  let t=Array.from(e.touches).find(t=>t.identifier===drag.id);
  if(t&&moveGesture(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()
 },{passive:false});
 stage.addEventListener('touchend',e=>{
  if(!drag?.touch)return;
+ if(readerZoomed())return cancelGesture();
  let t=Array.from(e.changedTouches).find(t=>t.identifier===drag.id);
  if(t)endGesture(t.clientX,t.clientY)
 },{passive:true});
