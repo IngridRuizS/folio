@@ -3,10 +3,23 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#202531;font:15px system-ui,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:10px;font-weight:500}button:hover{background:#ebedf2}button:disabled{opacity:.33;cursor:default}svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header,.row{display:flex;align-items:center;gap:12px}header{height:70px;padding:0 3%;background:white;border-bottom:1px solid #e1e3e6}.brand{display:flex;align-items:center;gap:8px;font:bold 25px Arial;letter-spacing:-1px}.brand svg{width:32px;height:32px;color:#4158db}#title{border-left:1px solid #d6d8df;padding-left:20px;margin-left:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}.space{flex:1}.outline,input{background:white;border:1px solid #d8dce2;border-radius:10px;padding:10px 15px;font-size:14px}.primary,.selected{background:#4055d4;color:white}.primary:hover,.selected:hover{background:#3143b5}#reader{height:calc(100dvh - 70px);display:grid;grid-template-rows:1fr 89px;position:relative}#stage{position:relative;display:grid;place-items:center;min-height:0;margin:26px 78px 0;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#paper{position:absolute;background:white;box-shadow:1px 1px #d6d5d0,3px 3px white,4px 4px #d4d2ce,6px 6px #fff,7px 7px #d8d8d8,0 14px 32px #161e3029,0 3px 6px #0001;overflow:hidden;border-radius:2px}#paper img,.sheet{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;background:white;pointer-events:none}#paper:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0002,transparent 1%,#fff2 2%,#0001 3%,transparent 5%);pointer-events:none}.side{position:absolute;top:45%;width:48px;height:48px;border:1px solid #dfe1e6;border-radius:50%;background:white;box-shadow:0 2px 5px #0001}.side svg{width:24px;height:24px}#prev{left:5%}#next{right:5%}footer{display:flex;align-items:center;justify-content:center}#bar{background:white;padding:5px 8px;display:flex;align-items:center;border-radius:16px;box-shadow:0 3px 13px #17213b0c;border:1px solid #e1e3e7;font-size:14px}i{height:22px;border-left:1px solid #e1e3e7;margin:0 7px}#count{min-width:65px;text-align:center;font-variant-numeric:tabular-nums}small{font-size:14px;color:#646d7d}#modes{position:absolute;bottom:79px;background:white;border:1px solid #ddd;padding:7px;box-shadow:0 6px 20px #0001;border-radius:13px;z-index:3}#modes button{display:block;width:100%;text-align:left}dialog{border:none;border-radius:19px;width:min(850px,95vw);padding:25px;color:inherit;max-height:89dvh}dialog::backdrop{background:#11182766}h2{margin:0;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:13px;margin-top:18px}.grid img,.thumb{object-fit:contain;background:#f4f5f6;width:100%;height:165px;border-radius:6px}.tile{flex-direction:column;border:1px solid #e1e3e6;padding:8px;border-radius:10px;text-align:center}.tile button{padding:5px}.item{padding:12px 0;border-bottom:1px solid #ddd;flex-wrap:wrap}.item b{overflow-wrap:anywhere;flex:1}.thumb{width:45px;height:59px}input{max-width:100%;min-width:0}.wrap{flex-wrap:wrap;margin-top:15px}p{line-height:1.55;color:#525d71}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202531;color:white;padding:13px;border-radius:10px;z-index:8}#drop{width:100%;border:1px dashed #96a4df;background:#f4f6ff;color:#3349bd;padding:21px;margin:18px 0 0}[hidden]{display:none!important}
 @media(max-width:680px){header{height:58px;gap:5px}.brand{font-size:21px;gap:4px}.brand svg{width:26px}#title{font-size:13px;padding-left:10px}header span.label,.side{display:none}#reader{height:calc(100dvh - 58px);grid-template-rows:1fr 80px}#stage{margin:14px 13px 0}button,.outline{padding:8px}dialog{padding:14px}.grid{gap:6px;grid-template-columns:1fr 1fr}#bar{padding:4px}i{margin:0 3px}#count{min-width:53px}}
 @media(max-height:500px){header{display:none}#reader{height:100dvh;grid-template-rows:1fr 59px}#stage{margin-top:6px}#modes{bottom:58px}}
+body.immersive header,body.immersive footer,body.immersive .side{visibility:hidden}
+body.immersive #reader,body.flow #reader{position:fixed;inset:0;height:100dvh;display:block}
+body.immersive #stage,body.flow #stage{height:100%;margin:0}
+body.flow header{position:fixed;inset:0 0 auto;z-index:4}
+body.flow footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:100%;pointer-events:none}
+body.flow #bar,body.flow #modes{pointer-events:auto}
+body.flow #stage{display:block;overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
+body.flow #paper{position:relative;margin:auto;width:min(100%,980px);box-shadow:none;border-radius:0}
+body.flow #paper:after{display:none}
+body.flow #paper img{display:block;position:static;height:auto;aspect-ratio:auto 2/3}
+#modes{width:185px}
+#mode{white-space:nowrap}
+@media(max-width:360px){#bar button{padding:8px 6px;gap:4px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 32 32" stroke="none" style="stroke:none;fill:currentColor"><path d="M1 6q7 0 13 5v18q-6-5-13-5zM17 11q6-5 14-5v18q-7 0-14 5zM16 8l-5-4 11-3z"/></svg>Folio</div><div id=title></div><div class=space></div><button id=full aria-label="Full screen" title="Full screen"></button><button id=studio class=outline hidden></button></header>
 <main id=reader><div id=stage><div id=paper></div></div><button class=side id=prev aria-label="Previous page"></button><button class=side id=next aria-label="Next page"></button>
-<footer><div id=bar><button id=grid aria-label="All pages" title="All pages"></button><i></i><button id=back aria-label="Go back"></button><div id=count aria-live=polite></div><button id=fwd aria-label="Go forward"></button><i></i><button id=mode aria-label="Page transition"></button></div><div id=modes hidden></div></footer></main>
+<footer><div id=bar><button id=grid aria-label="All pages" title="All pages"></button><i></i><button id=back aria-label="Go back"></button><div id=count aria-live=polite></div><button id=fwd aria-label="Go forward"></button><i></i><button id=mode aria-label="Reading mode"></button></div><div id=modes hidden></div></footer></main>
 <dialog id=panel></dialog><div hidden id=toast role=status></div>
 <script>const embedded=null;</script><script>const $=s=>document.getElementById(s),icons={prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',studio:'M3 6h7l2 2h9v12H3zM3 6V4h7l2 2h7v2',down:'M6 9l6 6 6-6',Flip:'M4 4h16v10l-6 6H4zM14 20v-6h6',Slide:'M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5',Instant:'M14 2 4 14h7l-1 8 10-12h-7z',close:'M5 5l14 14M19 5 5 19',remove:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3',replace:'M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>',esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -22,19 +35,108 @@ function modal(title,html,close=()=>panel.close()){
  $('close').onclick=close;if(!panel.open)panel.showModal();panel.scrollTop=0
 }
 function pic(src){let im=new Image();im.alt='';im.src=src;im.draggable=false;im.onerror=()=>say('This page could not load.');return im}
+const readingModes=['Flip','Slide','Instant','Continuous Scroll'];
+const scrolling=()=>mode==='Continuous Scroll';
+try{
+ let saved=localStorage.getItem('folio.readingMode');
+ if(readingModes.includes(saved))mode=saved
+}catch{}
+let hideTimer,frame;
+function hideControls(){
+ if(book&&!panel.open&&$('modes').hidden&&!drag&&!turn&&!readerZoomed())
+  document.body.classList.add('immersive')
+}
+function scheduleHide(){
+ clearTimeout(hideTimer);
+ hideTimer=setTimeout(hideControls,3000)
+}
+function reveal(){
+ document.body.classList.remove('immersive');
+ scheduleHide()
+}
+panel.addEventListener('close',reveal);
+document.addEventListener('keydown',reveal);
+document.addEventListener('click',e=>{
+ if(e.target.closest('button'))reveal()
+});
+document.addEventListener('pointermove',e=>{
+ if(matchMedia('(hover:hover)').matches&&e.pointerType==='mouse'&&!e.buttons&&!turn)reveal()
+});
+stage.addEventListener('click',()=>{
+ if(scrolling()&&!readerZoomed())reveal()
+});
+stage.addEventListener('scroll',()=>{
+ if(!scrolling()||!book)return;
+ hideControls();
+ if(frame)return;
+ frame=requestAnimationFrame(()=>{
+  frame=null;
+  if(!scrolling())return;
+  let y=stage.scrollTop+stage.clientHeight/2;
+  let lo=0,hi=paper.children.length-1;
+  while(lo<hi){
+   let mid=(lo+hi+1)>>1;
+   if(paper.children[mid].offsetTop<=y)lo=mid;
+   else hi=mid-1
+  }
+  if(stage.scrollTop<=0)lo=0;
+  else if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-1)lo=paper.children.length-1;
+  if(at!==lo)updateCount(lo)
+ })
+});
+function jump(i){
+ if(!paper.children[i])return;
+ updateCount(i);
+ let im=paper.children[i];
+ stage.scrollTop=im.offsetTop-Math.max(0,(stage.clientHeight-im.offsetHeight)/2)
+}
+function renderFlow(i){
+ paper.removeAttribute('style');
+ let images=book.pages.map((src,n)=>{
+  let im=new Image();
+  im.alt=book.title+', page '+(n+1);
+  im.loading=Math.abs(i-n)<=1?'eager':'lazy';
+  im.decoding='async';
+  im.src=src;
+  return im
+ });
+ paper.replaceChildren(...images);
+ jump(i);
+ // Keep the visible page anchored as mixed-size images load.
+ let anchor=images[i],top=anchor.offsetTop;
+ let observer=new ResizeObserver(()=>{
+  if(!anchor.isConnected||!scrolling()){observer.disconnect();return}
+  stage.scrollTop+=anchor.offsetTop-top;
+  anchor=images[at];top=anchor.offsetTop
+ });
+ images.forEach(im=>observer.observe(im));
+ flowObserver=observer
+}
+let flowObserver;
 function size(){
+ if(scrolling())return;
  let im=paper.firstElementChild;if(!im)return;
  let r=im.naturalWidth/im.naturalHeight||2/3,w=Math.min(stage.clientWidth,stage.clientHeight*r);
  paper.style.width=w+'px';paper.style.height=w/r+'px'
 }
 new ResizeObserver(size).observe(stage);
 function show(b,i=0){
+ let turning=busy;
+ flowObserver?.disconnect();
+ document.body.classList.toggle('flow',scrolling());
+ if(!turning)reveal();
+ else scheduleHide();
  book=b;at=i;turn=drag=null;busy=false;panel.close();$('modes').hidden=true;
  $('title').textContent=b.title;document.title=b.title+' · Folio';
+ if(scrolling())return renderFlow(i);
  let im=pic(b.pages[i]);im.alt=b.title+', page '+(i+1);im.onload=size;paper.replaceChildren(im);size();
- $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===b.pages.length-1;
- $('count').innerHTML=(i+1)+' <small> / '+b.pages.length+'</small>';
+ updateCount(i);
  for(let n of [i-1,i+1])if(b.pages[n])pic(b.pages[n])
+}
+function updateCount(i){
+ at=i;
+ $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===book.pages.length-1;
+ $('count').innerHTML=(i+1)+' <small> / '+book.pages.length+'</small>';
 }
 function start(d){
  if(!book?.pages[at+d]||busy)return false;
@@ -58,11 +160,11 @@ function finish(commit){
  paint(from+(to-from)*(.5-.5*Math.cos(Math.PI*f)));if(f<1)requestAnimationFrame(tick);else show(book,at+(commit?state.d:0))}
  requestAnimationFrame(tick)
 }
-function go(d){if(!turn&&start(d))finish(true)}
+function go(d){if(book&&scrolling())return jump(at+d);if(!turn&&start(d))finish(true)}
 $('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
 // Folio gestures: short swipes in both directions, with native touch events for iOS.
 function beginGesture(x,y,touch,id){
- if(!book||turn||busy||drag)return false;
+ if(scrolling()||!book||turn||busy||drag)return false;
  drag={x,y,touch,id,axis:null,started:performance.now()};return true
 }
 function moveGesture(x,y){
@@ -92,7 +194,7 @@ function endGesture(x,y){
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){
   let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
-  if(n<.3||n>.7)go(n<.3?-1:1)
+  if(n<.3||n>.7)go(n<.3?-1:1);else reveal()
  }
 }
 function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
@@ -135,8 +237,13 @@ stage.addEventListener('touchend',e=>{
 stage.addEventListener('touchcancel',()=>{if(drag?.touch)cancelGesture()},{passive:true});
 document.onkeydown=e=>{if(panel.open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('modes').hidden=true};
 $('grid').onclick=()=>{if(!book||turn)return;modal('Pages','<div class=grid id=tiles></div>');book.pages.forEach((src,i)=>{let b=document.createElement('button');b.className='tile'+(at===i?' selected':'');let im=pic(src);im.loading='lazy';b.append(im,''+(i+1));b.onclick=()=>show(book,i);$('tiles').append(b)})};
-function modes(){ $('mode').innerHTML=icon(mode)+mode+icon('down');$('modes').replaceChildren();for(let name of ['Flip','Slide','Instant']){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{mode=name;modes();$('modes').hidden=true};$('modes').append(b)}}
-modes();$('mode').onclick=()=>{$('modes').hidden=!$('modes').hidden;$('modes').style.left=Math.min(innerWidth-134,$('mode').getBoundingClientRect().left)+'px'};
+function modes(){ $('mode').innerHTML=(scrolling()?'Scroll':icon(mode)+mode)+icon('down');$('modes').replaceChildren();for(let name of readingModes){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{if(turn)return;
+ let change=mode!==name;
+ mode=name;
+ try{localStorage.setItem('folio.readingMode',mode)}catch{}
+ modes();$('modes').hidden=true;
+ if(change&&book)show(book,at)};$('modes').append(b)}}
+modes();$('mode').onclick=()=>{$('modes').hidden=!$('modes').hidden;$('modes').style.left=Math.min(innerWidth-190,$('mode').getBoundingClientRect().left)+'px'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mode,#modes'))$('modes').hidden=true});
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 if(embedded)show(embedded)
@@ -182,10 +289,23 @@ section.${e}>footer { z-index: 1; }
 *{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#202531;font:15px system-ui,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:10px;font-weight:500}button:hover{background:#ebedf2}button:disabled{opacity:.33;cursor:default}svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header,.row{display:flex;align-items:center;gap:12px}header{height:70px;padding:0 3%;background:white;border-bottom:1px solid #e1e3e6}.brand{display:flex;align-items:center;gap:8px;font:bold 25px Arial;letter-spacing:-1px}.brand svg{width:32px;height:32px;color:#4158db}#title{border-left:1px solid #d6d8df;padding-left:20px;margin-left:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}.space{flex:1}.outline,input{background:white;border:1px solid #d8dce2;border-radius:10px;padding:10px 15px;font-size:14px}.primary,.selected{background:#4055d4;color:white}.primary:hover,.selected:hover{background:#3143b5}#reader{height:calc(100dvh - 70px);display:grid;grid-template-rows:1fr 89px;position:relative}#stage{position:relative;display:grid;place-items:center;min-height:0;margin:26px 78px 0;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#paper{position:absolute;background:white;box-shadow:1px 1px #d6d5d0,3px 3px white,4px 4px #d4d2ce,6px 6px #fff,7px 7px #d8d8d8,0 14px 32px #161e3029,0 3px 6px #0001;overflow:hidden;border-radius:2px}#paper img,.sheet{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;background:white;pointer-events:none}#paper:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0002,transparent 1%,#fff2 2%,#0001 3%,transparent 5%);pointer-events:none}.side{position:absolute;top:45%;width:48px;height:48px;border:1px solid #dfe1e6;border-radius:50%;background:white;box-shadow:0 2px 5px #0001}.side svg{width:24px;height:24px}#prev{left:5%}#next{right:5%}footer{display:flex;align-items:center;justify-content:center}#bar{background:white;padding:5px 8px;display:flex;align-items:center;border-radius:16px;box-shadow:0 3px 13px #17213b0c;border:1px solid #e1e3e7;font-size:14px}i{height:22px;border-left:1px solid #e1e3e7;margin:0 7px}#count{min-width:65px;text-align:center;font-variant-numeric:tabular-nums}small{font-size:14px;color:#646d7d}#modes{position:absolute;bottom:79px;background:white;border:1px solid #ddd;padding:7px;box-shadow:0 6px 20px #0001;border-radius:13px;z-index:3}#modes button{display:block;width:100%;text-align:left}dialog{border:none;border-radius:19px;width:min(850px,95vw);padding:25px;color:inherit;max-height:89dvh}dialog::backdrop{background:#11182766}h2{margin:0;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:13px;margin-top:18px}.grid img,.thumb{object-fit:contain;background:#f4f5f6;width:100%;height:165px;border-radius:6px}.tile{flex-direction:column;border:1px solid #e1e3e6;padding:8px;border-radius:10px;text-align:center}.tile button{padding:5px}.item{padding:12px 0;border-bottom:1px solid #ddd;flex-wrap:wrap}.item b{overflow-wrap:anywhere;flex:1}.thumb{width:45px;height:59px}input{max-width:100%;min-width:0}.wrap{flex-wrap:wrap;margin-top:15px}p{line-height:1.55;color:#525d71}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202531;color:white;padding:13px;border-radius:10px;z-index:8}#drop{width:100%;border:1px dashed #96a4df;background:#f4f6ff;color:#3349bd;padding:21px;margin:18px 0 0}[hidden]{display:none!important}
 @media(max-width:680px){header{height:58px;gap:5px}.brand{font-size:21px;gap:4px}.brand svg{width:26px}#title{font-size:13px;padding-left:10px}header span.label,.side{display:none}#reader{height:calc(100dvh - 58px);grid-template-rows:1fr 80px}#stage{margin:14px 13px 0}button,.outline{padding:8px}dialog{padding:14px}.grid{gap:6px;grid-template-columns:1fr 1fr}#bar{padding:4px}i{margin:0 3px}#count{min-width:53px}}
 @media(max-height:500px){header{display:none}#reader{height:100dvh;grid-template-rows:1fr 59px}#stage{margin-top:6px}#modes{bottom:58px}}
+body.immersive header,body.immersive footer,body.immersive .side{visibility:hidden}
+body.immersive #reader,body.flow #reader{position:fixed;inset:0;height:100dvh;display:block}
+body.immersive #stage,body.flow #stage{height:100%;margin:0}
+body.flow header{position:fixed;inset:0 0 auto;z-index:4}
+body.flow footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:100%;pointer-events:none}
+body.flow #bar,body.flow #modes{pointer-events:auto}
+body.flow #stage{display:block;overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
+body.flow #paper{position:relative;margin:auto;width:min(100%,980px);box-shadow:none;border-radius:0}
+body.flow #paper:after{display:none}
+body.flow #paper img{display:block;position:static;height:auto;aspect-ratio:auto 2/3}
+#modes{width:185px}
+#mode{white-space:nowrap}
+@media(max-width:360px){#bar button{padding:8px 6px;gap:4px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 32 32" stroke="none" style="stroke:none;fill:currentColor"><path d="M1 6q7 0 13 5v18q-6-5-13-5zM17 11q6-5 14-5v18q-7 0-14 5zM16 8l-5-4 11-3z"/></svg>Folio</div><div id=title></div><div class=space></div><button id=full aria-label="Full screen" title="Full screen"></button><button id=studio class=outline hidden></button></header>
 <main id=reader><div id=stage><div id=paper></div></div><button class=side id=prev aria-label="Previous page"></button><button class=side id=next aria-label="Next page"></button>
-<footer><div id=bar><button id=grid aria-label="All pages" title="All pages"></button><i></i><button id=back aria-label="Go back"></button><div id=count aria-live=polite></div><button id=fwd aria-label="Go forward"></button><i></i><button id=mode aria-label="Page transition"></button></div><div id=modes hidden></div></footer></main>
+<footer><div id=bar><button id=grid aria-label="All pages" title="All pages"></button><i></i><button id=back aria-label="Go back"></button><div id=count aria-live=polite></div><button id=fwd aria-label="Go forward"></button><i></i><button id=mode aria-label="Reading mode"></button></div><div id=modes hidden></div></footer></main>
 <dialog id=panel></dialog><div hidden id=toast role=status></div>
 <script>const embedded=BOOK_DATA;<\/script><script>const $=s=>document.getElementById(s),icons={prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',studio:'M3 6h7l2 2h9v12H3zM3 6V4h7l2 2h7v2',down:'M6 9l6 6 6-6',Flip:'M4 4h16v10l-6 6H4zM14 20v-6h6',Slide:'M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5',Instant:'M14 2 4 14h7l-1 8 10-12h-7z',close:'M5 5l14 14M19 5 5 19',remove:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3',replace:'M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>',esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -201,19 +321,108 @@ function modal(title,html,close=()=>panel.close()){
  $('close').onclick=close;if(!panel.open)panel.showModal();panel.scrollTop=0
 }
 function pic(src){let im=new Image();im.alt='';im.src=src;im.draggable=false;im.onerror=()=>say('This page could not load.');return im}
+const readingModes=['Flip','Slide','Instant','Continuous Scroll'];
+const scrolling=()=>mode==='Continuous Scroll';
+try{
+ let saved=localStorage.getItem('folio.readingMode');
+ if(readingModes.includes(saved))mode=saved
+}catch{}
+let hideTimer,frame;
+function hideControls(){
+ if(book&&!panel.open&&$('modes').hidden&&!drag&&!turn&&!readerZoomed())
+  document.body.classList.add('immersive')
+}
+function scheduleHide(){
+ clearTimeout(hideTimer);
+ hideTimer=setTimeout(hideControls,3000)
+}
+function reveal(){
+ document.body.classList.remove('immersive');
+ scheduleHide()
+}
+panel.addEventListener('close',reveal);
+document.addEventListener('keydown',reveal);
+document.addEventListener('click',e=>{
+ if(e.target.closest('button'))reveal()
+});
+document.addEventListener('pointermove',e=>{
+ if(matchMedia('(hover:hover)').matches&&e.pointerType==='mouse'&&!e.buttons&&!turn)reveal()
+});
+stage.addEventListener('click',()=>{
+ if(scrolling()&&!readerZoomed())reveal()
+});
+stage.addEventListener('scroll',()=>{
+ if(!scrolling()||!book)return;
+ hideControls();
+ if(frame)return;
+ frame=requestAnimationFrame(()=>{
+  frame=null;
+  if(!scrolling())return;
+  let y=stage.scrollTop+stage.clientHeight/2;
+  let lo=0,hi=paper.children.length-1;
+  while(lo<hi){
+   let mid=(lo+hi+1)>>1;
+   if(paper.children[mid].offsetTop<=y)lo=mid;
+   else hi=mid-1
+  }
+  if(stage.scrollTop<=0)lo=0;
+  else if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-1)lo=paper.children.length-1;
+  if(at!==lo)updateCount(lo)
+ })
+});
+function jump(i){
+ if(!paper.children[i])return;
+ updateCount(i);
+ let im=paper.children[i];
+ stage.scrollTop=im.offsetTop-Math.max(0,(stage.clientHeight-im.offsetHeight)/2)
+}
+function renderFlow(i){
+ paper.removeAttribute('style');
+ let images=book.pages.map((src,n)=>{
+  let im=new Image();
+  im.alt=book.title+', page '+(n+1);
+  im.loading=Math.abs(i-n)<=1?'eager':'lazy';
+  im.decoding='async';
+  im.src=src;
+  return im
+ });
+ paper.replaceChildren(...images);
+ jump(i);
+ // Keep the visible page anchored as mixed-size images load.
+ let anchor=images[i],top=anchor.offsetTop;
+ let observer=new ResizeObserver(()=>{
+  if(!anchor.isConnected||!scrolling()){observer.disconnect();return}
+  stage.scrollTop+=anchor.offsetTop-top;
+  anchor=images[at];top=anchor.offsetTop
+ });
+ images.forEach(im=>observer.observe(im));
+ flowObserver=observer
+}
+let flowObserver;
 function size(){
+ if(scrolling())return;
  let im=paper.firstElementChild;if(!im)return;
  let r=im.naturalWidth/im.naturalHeight||2/3,w=Math.min(stage.clientWidth,stage.clientHeight*r);
  paper.style.width=w+'px';paper.style.height=w/r+'px'
 }
 new ResizeObserver(size).observe(stage);
 function show(b,i=0){
+ let turning=busy;
+ flowObserver?.disconnect();
+ document.body.classList.toggle('flow',scrolling());
+ if(!turning)reveal();
+ else scheduleHide();
  book=b;at=i;turn=drag=null;busy=false;panel.close();$('modes').hidden=true;
  $('title').textContent=b.title;document.title=b.title+' \xB7 Folio';
+ if(scrolling())return renderFlow(i);
  let im=pic(b.pages[i]);im.alt=b.title+', page '+(i+1);im.onload=size;paper.replaceChildren(im);size();
- $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===b.pages.length-1;
- $('count').innerHTML=(i+1)+' <small> / '+b.pages.length+'</small>';
+ updateCount(i);
  for(let n of [i-1,i+1])if(b.pages[n])pic(b.pages[n])
+}
+function updateCount(i){
+ at=i;
+ $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===book.pages.length-1;
+ $('count').innerHTML=(i+1)+' <small> / '+book.pages.length+'</small>';
 }
 function start(d){
  if(!book?.pages[at+d]||busy)return false;
@@ -237,11 +446,11 @@ function finish(commit){
  paint(from+(to-from)*(.5-.5*Math.cos(Math.PI*f)));if(f<1)requestAnimationFrame(tick);else show(book,at+(commit?state.d:0))}
  requestAnimationFrame(tick)
 }
-function go(d){if(!turn&&start(d))finish(true)}
+function go(d){if(book&&scrolling())return jump(at+d);if(!turn&&start(d))finish(true)}
 $('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
 // Folio gestures: short swipes in both directions, with native touch events for iOS.
 function beginGesture(x,y,touch,id){
- if(!book||turn||busy||drag)return false;
+ if(scrolling()||!book||turn||busy||drag)return false;
  drag={x,y,touch,id,axis:null,started:performance.now()};return true
 }
 function moveGesture(x,y){
@@ -271,7 +480,7 @@ function endGesture(x,y){
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){
   let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
-  if(n<.3||n>.7)go(n<.3?-1:1)
+  if(n<.3||n>.7)go(n<.3?-1:1);else reveal()
  }
 }
 function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
@@ -314,8 +523,13 @@ stage.addEventListener('touchend',e=>{
 stage.addEventListener('touchcancel',()=>{if(drag?.touch)cancelGesture()},{passive:true});
 document.onkeydown=e=>{if(panel.open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('modes').hidden=true};
 $('grid').onclick=()=>{if(!book||turn)return;modal('Pages','<div class=grid id=tiles></div>');book.pages.forEach((src,i)=>{let b=document.createElement('button');b.className='tile'+(at===i?' selected':'');let im=pic(src);im.loading='lazy';b.append(im,''+(i+1));b.onclick=()=>show(book,i);$('tiles').append(b)})};
-function modes(){ $('mode').innerHTML=icon(mode)+mode+icon('down');$('modes').replaceChildren();for(let name of ['Flip','Slide','Instant']){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{mode=name;modes();$('modes').hidden=true};$('modes').append(b)}}
-modes();$('mode').onclick=()=>{$('modes').hidden=!$('modes').hidden;$('modes').style.left=Math.min(innerWidth-134,$('mode').getBoundingClientRect().left)+'px'};
+function modes(){ $('mode').innerHTML=(scrolling()?'Scroll':icon(mode)+mode)+icon('down');$('modes').replaceChildren();for(let name of readingModes){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{if(turn)return;
+ let change=mode!==name;
+ mode=name;
+ try{localStorage.setItem('folio.readingMode',mode)}catch{}
+ modes();$('modes').hidden=true;
+ if(change&&book)show(book,at)};$('modes').append(b)}}
+modes();$('mode').onclick=()=>{$('modes').hidden=!$('modes').hidden;$('modes').style.left=Math.min(innerWidth-190,$('mode').getBoundingClientRect().left)+'px'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mode,#modes'))$('modes').hidden=true});
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 if(embedded)show(embedded)

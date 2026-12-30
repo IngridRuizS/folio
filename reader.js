@@ -12,19 +12,108 @@ function modal(title,html,close=()=>panel.close()){
  $('close').onclick=close;if(!panel.open)panel.showModal();panel.scrollTop=0
 }
 function pic(src){let im=new Image();im.alt='';im.src=src;im.draggable=false;im.onerror=()=>say('This page could not load.');return im}
+const readingModes=['Flip','Slide','Instant','Continuous Scroll'];
+const scrolling=()=>mode==='Continuous Scroll';
+try{
+ let saved=localStorage.getItem('folio.readingMode');
+ if(readingModes.includes(saved))mode=saved
+}catch{}
+let hideTimer,frame;
+function hideControls(){
+ if(book&&!panel.open&&$('modes').hidden&&!drag&&!turn&&!readerZoomed())
+  document.body.classList.add('immersive')
+}
+function scheduleHide(){
+ clearTimeout(hideTimer);
+ hideTimer=setTimeout(hideControls,3000)
+}
+function reveal(){
+ document.body.classList.remove('immersive');
+ scheduleHide()
+}
+panel.addEventListener('close',reveal);
+document.addEventListener('keydown',reveal);
+document.addEventListener('click',e=>{
+ if(e.target.closest('button'))reveal()
+});
+document.addEventListener('pointermove',e=>{
+ if(matchMedia('(hover:hover)').matches&&e.pointerType==='mouse'&&!e.buttons&&!turn)reveal()
+});
+stage.addEventListener('click',()=>{
+ if(scrolling()&&!readerZoomed())reveal()
+});
+stage.addEventListener('scroll',()=>{
+ if(!scrolling()||!book)return;
+ hideControls();
+ if(frame)return;
+ frame=requestAnimationFrame(()=>{
+  frame=null;
+  if(!scrolling())return;
+  let y=stage.scrollTop+stage.clientHeight/2;
+  let lo=0,hi=paper.children.length-1;
+  while(lo<hi){
+   let mid=(lo+hi+1)>>1;
+   if(paper.children[mid].offsetTop<=y)lo=mid;
+   else hi=mid-1
+  }
+  if(stage.scrollTop<=0)lo=0;
+  else if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-1)lo=paper.children.length-1;
+  if(at!==lo)updateCount(lo)
+ })
+});
+function jump(i){
+ if(!paper.children[i])return;
+ updateCount(i);
+ let im=paper.children[i];
+ stage.scrollTop=im.offsetTop-Math.max(0,(stage.clientHeight-im.offsetHeight)/2)
+}
+function renderFlow(i){
+ paper.removeAttribute('style');
+ let images=book.pages.map((src,n)=>{
+  let im=new Image();
+  im.alt=book.title+', page '+(n+1);
+  im.loading=Math.abs(i-n)<=1?'eager':'lazy';
+  im.decoding='async';
+  im.src=src;
+  return im
+ });
+ paper.replaceChildren(...images);
+ jump(i);
+ // Keep the visible page anchored as mixed-size images load.
+ let anchor=images[i],top=anchor.offsetTop;
+ let observer=new ResizeObserver(()=>{
+  if(!anchor.isConnected||!scrolling()){observer.disconnect();return}
+  stage.scrollTop+=anchor.offsetTop-top;
+  anchor=images[at];top=anchor.offsetTop
+ });
+ images.forEach(im=>observer.observe(im));
+ flowObserver=observer
+}
+let flowObserver;
 function size(){
+ if(scrolling())return;
  let im=paper.firstElementChild;if(!im)return;
  let r=im.naturalWidth/im.naturalHeight||2/3,w=Math.min(stage.clientWidth,stage.clientHeight*r);
  paper.style.width=w+'px';paper.style.height=w/r+'px'
 }
 new ResizeObserver(size).observe(stage);
 function show(b,i=0){
+ let turning=busy;
+ flowObserver?.disconnect();
+ document.body.classList.toggle('flow',scrolling());
+ if(!turning)reveal();
+ else scheduleHide();
  book=b;at=i;turn=drag=null;busy=false;panel.close();$('modes').hidden=true;
  $('title').textContent=b.title;document.title=b.title+' · Folio';
+ if(scrolling())return renderFlow(i);
  let im=pic(b.pages[i]);im.alt=b.title+', page '+(i+1);im.onload=size;paper.replaceChildren(im);size();
- $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===b.pages.length-1;
- $('count').innerHTML=(i+1)+' <small> / '+b.pages.length+'</small>';
+ updateCount(i);
  for(let n of [i-1,i+1])if(b.pages[n])pic(b.pages[n])
+}
+function updateCount(i){
+ at=i;
+ $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===book.pages.length-1;
+ $('count').innerHTML=(i+1)+' <small> / '+book.pages.length+'</small>';
 }
 function start(d){
  if(!book?.pages[at+d]||busy)return false;
@@ -48,11 +137,11 @@ function finish(commit){
  paint(from+(to-from)*(.5-.5*Math.cos(Math.PI*f)));if(f<1)requestAnimationFrame(tick);else show(book,at+(commit?state.d:0))}
  requestAnimationFrame(tick)
 }
-function go(d){if(!turn&&start(d))finish(true)}
+function go(d){if(book&&scrolling())return jump(at+d);if(!turn&&start(d))finish(true)}
 $('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
 // Folio gestures: short swipes in both directions, with native touch events for iOS.
 function beginGesture(x,y,touch,id){
- if(!book||turn||busy||drag)return false;
+ if(scrolling()||!book||turn||busy||drag)return false;
  drag={x,y,touch,id,axis:null,started:performance.now()};return true
 }
 function moveGesture(x,y){
@@ -82,7 +171,7 @@ function endGesture(x,y){
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){
   let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
-  if(n<.3||n>.7)go(n<.3?-1:1)
+  if(n<.3||n>.7)go(n<.3?-1:1);else reveal()
  }
 }
 function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
@@ -125,8 +214,13 @@ stage.addEventListener('touchend',e=>{
 stage.addEventListener('touchcancel',()=>{if(drag?.touch)cancelGesture()},{passive:true});
 document.onkeydown=e=>{if(panel.open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('modes').hidden=true};
 $('grid').onclick=()=>{if(!book||turn)return;modal('Pages','<div class=grid id=tiles></div>');book.pages.forEach((src,i)=>{let b=document.createElement('button');b.className='tile'+(at===i?' selected':'');let im=pic(src);im.loading='lazy';b.append(im,''+(i+1));b.onclick=()=>show(book,i);$('tiles').append(b)})};
-function modes(){ $('mode').innerHTML=icon(mode)+mode+icon('down');$('modes').replaceChildren();for(let name of ['Flip','Slide','Instant']){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{mode=name;modes();$('modes').hidden=true};$('modes').append(b)}}
-modes();$('mode').onclick=()=>{$('modes').hidden=!$('modes').hidden;$('modes').style.left=Math.min(innerWidth-134,$('mode').getBoundingClientRect().left)+'px'};
+function modes(){ $('mode').innerHTML=(scrolling()?'Scroll':icon(mode)+mode)+icon('down');$('modes').replaceChildren();for(let name of readingModes){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{if(turn)return;
+ let change=mode!==name;
+ mode=name;
+ try{localStorage.setItem('folio.readingMode',mode)}catch{}
+ modes();$('modes').hidden=true;
+ if(change&&book)show(book,at)};$('modes').append(b)}}
+modes();$('mode').onclick=()=>{$('modes').hidden=!$('modes').hidden;$('modes').style.left=Math.min(innerWidth-190,$('mode').getBoundingClientRect().left)+'px'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mode,#modes'))$('modes').hidden=true});
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 if(embedded)show(embedded)
