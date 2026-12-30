@@ -60,28 +60,30 @@ function finish(commit){
 }
 function go(d){if(!turn&&start(d))finish(true)}
 $('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
-// Touch gestures use native touch events rather than relying on Safari's pointer capture.
+// Folio gestures: short swipes in both directions, with native touch events for iOS.
 function beginGesture(x,y,touch,id){
  if(!book||turn||busy||drag)return false;
- drag={x,y,touch,id,axis:null};return true
+ drag={x,y,touch,id,axis:null,started:performance.now()};return true
 }
 function moveGesture(x,y){
  if(!drag||busy)return false;
  let dx=drag.x-x,dy=drag.y-y,ax=Math.abs(dx),ay=Math.abs(dy);
  if(!drag.axis){
-  if(ax>=5&&ax>=ay*.8)drag.axis='x';
-  else if(ay>=12&&ay>ax*1.35)drag.axis='y';
+  if(ax>=6&&ax>=ay*1.1)drag.axis='x';
+  else if(ay>=10&&ay>ax*1.2)drag.axis='y';
  }
  if(drag.axis!=='x')return false;
- if(!turn&&ax>=5)start(Math.sign(dx));
- if(turn&&mode!=='Instant')paint(Math.min(1,Math.max(0,dx*turn.d/Math.max(1,paper.clientWidth*(drag.touch ? .72 : 1)))));
+ if(!turn&&ax>=6)start(Math.sign(dx));
+ let distance=drag.touch?Math.max(60,Math.min(110,paper.clientWidth*.35)):Math.max(1,paper.clientWidth);
+ if(turn&&mode!=='Instant')paint(Math.min(1,Math.max(0,dx*turn.d/distance)));
  return true
 }
 function endGesture(x,y){
  if(!drag)return;
  let g=drag;moveGesture(x,y);drag=null;
- let dx=g.x-x,dy=g.y-y,threshold=g.touch?14:25;
- let commit=g.axis==='x'&&Math.abs(dx)>=threshold&&Math.abs(dx)>=Math.abs(dy)*.65;
+ let dx=g.x-x,dy=g.y-y,ax=Math.abs(dx),ay=Math.abs(dy),elapsed=Math.max(1,performance.now()-g.started);
+ let threshold=g.touch?16:25;
+ let commit=g.axis==='x'&&ax>=ay&& (ax>=threshold||(g.touch&&ax>=10&&ax/elapsed>=.28));
  if(turn){if(!busy)finish(commit&&dx*turn.d>0)}
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){

@@ -50,10 +50,63 @@ function finish(commit){
 }
 function go(d){if(!turn&&start(d))finish(true)}
 $('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
-stage.onpointerdown=e=>{if(!book||turn||!e.isPrimary||e.button)return;stage.setPointerCapture(e.pointerId);drag=e.clientX};
-stage.onpointermove=e=>{if(drag==null||busy||!e.isPrimary)return;let dx=drag-e.clientX;if(!turn&&Math.abs(dx)>7)start(Math.sign(dx));if(turn&&mode!=='Instant')paint(Math.min(1,Math.max(0,dx*turn.d/paper.clientWidth)))};
-stage.onpointerup=e=>{if(drag==null||!e.isPrimary)return;let dx=drag-e.clientX;drag=null;if(turn)finish(dx*turn.d>25);else if(Math.abs(dx)>25)go(Math.sign(dx));else if(Math.abs(dx)<7){let n=(e.clientX-paper.getBoundingClientRect().left)/paper.clientWidth;if(n<.3||n>.7)go(n<.3?-1:1)}};
-stage.onpointercancel=()=>{drag=null;if(!busy)finish(false)};
+// Folio gestures: short swipes in both directions, with native touch events for iOS.
+function beginGesture(x,y,touch,id){
+ if(!book||turn||busy||drag)return false;
+ drag={x,y,touch,id,axis:null,started:performance.now()};return true
+}
+function moveGesture(x,y){
+ if(!drag||busy)return false;
+ let dx=drag.x-x,dy=drag.y-y,ax=Math.abs(dx),ay=Math.abs(dy);
+ if(!drag.axis){
+  if(ax>=6&&ax>=ay*1.1)drag.axis='x';
+  else if(ay>=10&&ay>ax*1.2)drag.axis='y';
+ }
+ if(drag.axis!=='x')return false;
+ if(!turn&&ax>=6)start(Math.sign(dx));
+ let distance=drag.touch?Math.max(60,Math.min(110,paper.clientWidth*.35)):Math.max(1,paper.clientWidth);
+ if(turn&&mode!=='Instant')paint(Math.min(1,Math.max(0,dx*turn.d/distance)));
+ return true
+}
+function endGesture(x,y){
+ if(!drag)return;
+ let g=drag;moveGesture(x,y);drag=null;
+ let dx=g.x-x,dy=g.y-y,ax=Math.abs(dx),ay=Math.abs(dy),elapsed=Math.max(1,performance.now()-g.started);
+ let threshold=g.touch?16:25;
+ let commit=g.axis==='x'&&ax>=ay&& (ax>=threshold||(g.touch&&ax>=10&&ax/elapsed>=.28));
+ if(turn){if(!busy)finish(commit&&dx*turn.d>0)}
+ else if(commit)go(Math.sign(dx));
+ else if(!g.axis&&Math.hypot(dx,dy)<7){
+  let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
+  if(n<.3||n>.7)go(n<.3?-1:1)
+ }
+}
+function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
+stage.onpointerdown=e=>{
+ if(e.pointerType==='touch'||!e.isPrimary||e.button)return;
+ if(beginGesture(e.clientX,e.clientY,false,e.pointerId)){try{stage.setPointerCapture(e.pointerId)}catch{}}
+};
+stage.onpointermove=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)moveGesture(e.clientX,e.clientY)};
+stage.onpointerup=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)endGesture(e.clientX,e.clientY)};
+stage.onpointercancel=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)cancelGesture()};
+stage.onlostpointercapture=e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)cancelGesture()};
+stage.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1){if(drag?.touch)cancelGesture();return}
+ if(window.visualViewport&&window.visualViewport.scale>1.05)return;
+ let t=e.changedTouches[0];if(t)beginGesture(t.clientX,t.clientY,true,t.identifier)
+},{passive:true});
+stage.addEventListener('touchmove',e=>{
+ if(!drag?.touch)return;
+ if(e.touches.length!==1){cancelGesture();return}
+ let t=Array.from(e.touches).find(t=>t.identifier===drag.id);
+ if(t&&moveGesture(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()
+},{passive:false});
+stage.addEventListener('touchend',e=>{
+ if(!drag?.touch)return;
+ let t=Array.from(e.changedTouches).find(t=>t.identifier===drag.id);
+ if(t)endGesture(t.clientX,t.clientY)
+},{passive:true});
+stage.addEventListener('touchcancel',()=>{if(drag?.touch)cancelGesture()},{passive:true});
 document.onkeydown=e=>{if(panel.open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('modes').hidden=true};
 $('grid').onclick=()=>{if(!book||turn)return;modal('Pages','<div class=grid id=tiles></div>');book.pages.forEach((src,i)=>{let b=document.createElement('button');b.className='tile'+(at===i?' selected':'');let im=pic(src);im.loading='lazy';b.append(im,''+(i+1));b.onclick=()=>show(book,i);$('tiles').append(b)})};
 function modes(){ $('mode').innerHTML=icon(mode)+mode+icon('down');$('modes').replaceChildren();for(let name of ['Flip','Slide','Instant']){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{mode=name;modes();$('modes').hidden=true};$('modes').append(b)}}
