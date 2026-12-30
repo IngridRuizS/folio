@@ -18,29 +18,25 @@ try{
  let saved=localStorage.getItem('folio.readingMode');
  if(readingModes.includes(saved))mode=saved
 }catch{}
-let hideTimer,frame;
+let frame;
 function hideControls(){
  if(book&&!panel.open&&$('modes').hidden&&!drag&&!turn&&!readerZoomed())
   document.body.classList.add('immersive')
 }
-function scheduleHide(){
- clearTimeout(hideTimer);
- hideTimer=setTimeout(hideControls,3000)
-}
 function reveal(){
- document.body.classList.remove('immersive');
- scheduleHide()
+ document.body.classList.remove('immersive')
+}
+function toggleControls(){
+ if(readerZoomed())return;
+ if(document.body.classList.contains('immersive'))reveal();
+ else hideControls()
 }
 panel.addEventListener('close',reveal);
-document.addEventListener('keydown',reveal);
-document.addEventListener('click',e=>{
- if(e.target.closest('button'))reveal()
-});
-document.addEventListener('pointermove',e=>{
- if(matchMedia('(hover:hover)').matches&&e.pointerType==='mouse'&&!e.buttons&&!turn)reveal()
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'||e.key==='Tab')reveal()
 });
 stage.addEventListener('click',()=>{
- if(scrolling()&&!readerZoomed())reveal()
+ if(scrolling())toggleControls()
 });
 stage.addEventListener('scroll',()=>{
  if(!scrolling()||!book)return;
@@ -102,7 +98,6 @@ function show(b,i=0){
  flowObserver?.disconnect();
  document.body.classList.toggle('flow',scrolling());
  if(!turning)reveal();
- else scheduleHide();
  book=b;at=i;turn=drag=null;busy=false;panel.close();$('modes').hidden=true;
  $('title').textContent=b.title;document.title=b.title+' · Folio';
  if(scrolling())return renderFlow(i);
@@ -171,7 +166,7 @@ function endGesture(x,y){
  else if(commit)go(Math.sign(dx));
  else if(!g.axis&&Math.hypot(dx,dy)<7){
   let n=(x-paper.getBoundingClientRect().left)/Math.max(1,paper.clientWidth);
-  if(n<.3||n>.7)go(n<.3?-1:1);else reveal()
+  if(n<.3||n>.7)go(n<.3?-1:1);else toggleControls()
  }
 }
 function cancelGesture(){drag=null;if(turn&&!busy)finish(false)}
