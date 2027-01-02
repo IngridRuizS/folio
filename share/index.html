@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Folio">
+
+<meta property="og:title" content="Folio">
+<meta property="og:description" content="Create, read and share digital booklets.">
+<meta property="og:image" content="https://ingridruizs.github.io/folio/previews/folio.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.png">
+</head><body>
+<a id="open" href="../">Open Folio</a>
+<script>
+const link=document.getElementById('open');
+const book=new URLSearchParams(location.search).get('book');
+if(/^book-[a-f0-9-]+[.]html$/i.test(book))link.href='../'+book;
+location.replace(link.href);
+</script>
+</body></html>

@@ -84,6 +84,12 @@ async function convertFile(f){
  }else throw Error('Use JPG, PNG, PDF or Word (.docx).');return out
 }
 const repo='IngridRuizS/folio',base='https://ingridruizs.github.io/folio/';
+function shareURL(filename){
+ if(SHARE_FILES.includes(filename))return base+'share/'+filename;
+ // Single-file uploads made since the last build use the lightweight Folio card.
+ if(/^book-[a-f0-9-]+[.]html$/i.test(filename))return base+'share/?book='+encodeURIComponent(filename);
+ return base+encodeURIComponent(filename)
+}
 function output(){
  validate();
  const title=esc(draft.title)+' · Folio';
@@ -123,7 +129,7 @@ async function publish(){
  status.innerHTML='<strong>Publish on GitHub</strong><br>Anyone can see these pages and their history. A new version uses the same link. Your draft stays on this device.<br><button id=manual class=outline>Download for GitHub</button> <a target="_blank" rel="noopener" href="https://github.com/'+repo+'/upload/main">Open GitHub upload ↗</a><br>Upload the downloaded file with its original name and choose Commit changes. GitHub sign-in is required.<br><br><strong>Reader link after deployment</strong><input id=url style="width:100%" readonly><button id=copy>Copy link</button><a id=visit target="_blank" rel="noopener">Check link ↗</a> <button id=downloadQR>Download QR code</button>';
  $('downloadQR').onclick=()=>downloadQR(url,draft.title);
  $('manual').onclick=()=>download(filename);$('url').value=$('visit').href=url;
- $('copy').onclick=()=>task(async()=>{await navigator.clipboard.writeText(url);say('Link copied')});
+ $('copy').onclick=()=>task(async()=>{await navigator.clipboard.writeText(shareURL(filename));say('Link copied')});
  if(location.protocol==='file:'||location.origin==='https://ingridruizs.github.io'){
  status.insertAdjacentHTML('beforeend','<details><summary style="cursor:pointer;margin-top:14px">Direct publishing for the owner</summary><p>Use a fine-grained GitHub token limited to IngridRuizS/folio with Contents read and write. It goes directly to GitHub and is cleared after use. Never enter a password here.</p><input id=key type=password autocomplete=off placeholder="Repository token" aria-label="Repository token"> <button id=push class=primary>Publish publicly</button><div id=result role=status></div></details>');
  $('push').onclick=async()=>{
@@ -195,8 +201,8 @@ function publication(file){
  const [copy,qr]=card.querySelectorAll('button');
  qr.onclick=()=>downloadQR(url,card.querySelector('h2').textContent);
  copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(url);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1800)}
-  catch{prompt('Copy this booklet link',url)}
+  try{await navigator.clipboard.writeText(shareURL(file.path));copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1800)}
+  catch{prompt('Copy this booklet link',shareURL(file.path))}
  };
  return card
 }
