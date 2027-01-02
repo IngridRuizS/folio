@@ -32,7 +32,7 @@ async function library(){
  modal('My booklets','<p>'+'Drafts stay in this browser. Publishing requires write access to IngridRuizS/folio on GitHub.'+'</p><div class=row><button id=create class=primary>＋ New booklet</button><div class=space></div></div><div id=list></div>');
  $('create').onclick=()=>edit({id:crypto.randomUUID(),title:'',pages:[]});
  let list=$('list'),books=await local('getAll');
- for(let b of books){let row=document.createElement('div');row.className='row item';row.innerHTML='<b>'+esc(b.title)+'</b><small>'+b.pages.length+' pages</small><button>Read</button><button class=outline>Edit</button>';let im=pic(b.pages[0]);im.className='thumb';row.prepend(im);let [read,change]=row.querySelectorAll('button');read.onclick=()=>show(b);change.onclick=()=>edit(b);list.append(row)}
+ for(let b of books){let row=document.createElement('div');row.className='row item';row.innerHTML='<b>'+esc(b.title)+'</b><small>'+b.pages.length+' pages</small><button>Read</button><button class=outline>Edit</button>';let im=pic(b.pages[0]);im.className='thumb';row.prepend(im);let [read,change]=row.querySelectorAll('button');read.onclick=()=>openDraft(b);change.onclick=()=>edit(b);list.append(row)}
 }
 function edit(b){
  draft=structuredClone(b);
@@ -40,7 +40,7 @@ function edit(b){
  $('name').value=b.title;$('name').oninput=e=>{draft.title=e.target.value;$('status').replaceChildren()};
  $('drop').onclick=()=>pick(-1);$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();if(!$('drop').disabled)add([...e.dataTransfer.files],-1)};
  $('save').onclick=()=>task(async()=>{await save();await library()});
- $('preview').onclick=()=>task(async()=>{await save();show(draft)});
+ $('preview').onclick=()=>task(async()=>{await save();openDraft(draft)});
  $('export').onclick=()=>task(()=>download(draft.title+'.html'));$('publish').onclick=()=>task(publish);draw()
 }
 function validate(){if(!draft.title.trim()||!draft.pages.length)throw Error('Enter a title and add at least one page.')}
@@ -115,13 +115,120 @@ async function publish(){
  $('result').textContent='Uploading…';
  let put=await fetch(api,{method:'PUT',redirect:'error',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Publish Folio booklet',branch:'main',sha,content})});
  if(!put.ok)throw Error('GitHub returned '+put.status+'. Check repository access and try again.');
- $('result').textContent='Committed to GitHub. Allow a few minutes for Pages to update, then check the link.'
+ $('result').textContent='Committed to GitHub. Allow a few minutes for Pages to update, then check the link.';refreshShelf()
  }catch(e){$('result').textContent=e.message}finally{lock(false)}
  }
  }
  status.scrollIntoView({block:'nearest'})
 }
 panel.addEventListener('close',()=>{if($('key'))$('key').value='' });
-let initial=sample();home=initial;show(initial);
-$('studio').hidden=false;$('studio').onclick=()=>task(library);
-if(location.hash==='#admin')task(library);
+function dashboard(){
+ document.body.classList.add('dashboard');
+ document.title='Dashboard · Folio';
+ $('title').textContent='Dashboard';
+ $('shelf').hidden=false;
+ refreshShelf()
+}
+function openDraft(b){
+ document.body.classList.remove('dashboard');
+ $('shelf').hidden=true;
+ show(b)
+}
+async function details(file,revision){
+ const key='folio:cover:'+file.sha;
+ try{let cached=localStorage.getItem(key);if(cached)return JSON.parse(cached)}catch{}
+ // Read only Folio's serialized data. Never execute a publication's scripts.
+ const path=encodeURIComponent(file.path);
+ let response=await fetch('https://raw.githubusercontent.com/'+repo+'/'+revision+'/'+path).catch(()=>null);
+ const pinned=response?.ok;
+ if(!pinned)response=await fetch(base+path,{cache:'no-cache'});
+ if(!response.ok)throw Error();
+ const html=await response.text(),marker='<script>const embedded=';
+ const start=html.indexOf(marker),end=html.indexOf(';</script>',start);
+ if(start<0||end<0)throw Error();
+ const {title,pages}=JSON.parse(html.slice(start+marker.length,end));
+ if(!Array.isArray(pages)||!/^data:image\/(jpeg|png|webp);base64,/.test(pages[0]))throw Error();
+ const img=new Image();
+ img.src=pages[0];
+ await img.decode();
+ const canvas=document.createElement('canvas'),scale=Math.min(400/img.width,480/img.height,1);
+ canvas.width=img.width*scale;canvas.height=img.height*scale;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ const data={title,count:pages.length,cover:canvas.toDataURL('image/jpeg',.84)};
+ if(pinned)try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+ return data
+}
+function publication(file){
+ const card=document.createElement('article'),url=base+encodeURIComponent(file.path);
+ card.innerHTML='<a target="_blank" rel="noopener"><div class="jacket"></div><h2></h2></a><small>Loading…</small><div class="row"><a target="_blank" rel="noopener">Read ↗</a><button>Copy link</button></div>';
+ for(const a of card.querySelectorAll('a'))a.href=url;
+ card.querySelector('h2').textContent=file.path.slice(0,-5);
+ const copy=card.querySelector('button');
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy link',1800)}
+  catch{prompt('Copy this booklet link',url)}
+ };
+ return card
+}
+let refreshId=0;
+async function refreshShelf(){
+ if($('shelf').hidden)return;
+ const id=++refreshId,info=$('sync'),grid=$('publications');
+ info.textContent='Checking GitHub…';$('retry').hidden=true;
+ try{
+  const response=await fetch('https://api.github.com/repos/'+repo+'/git/trees/main',{cache:'no-cache'});
+  if(!response.ok)throw Error();
+  const {tree,sha}=await response.json();
+  if(id!==refreshId)return;
+  const seen=new Set(),jobs=[];
+  for(const file of tree.sort((a,b)=>a.path.length-b.path.length)){
+   if(file.type!=='blob'||!/^book-.*\.html$/i.test(file.path)||seen.has(file.sha))continue;
+   seen.add(file.sha);jobs.push({file,card:publication(file)})
+  }
+  grid.replaceChildren(...jobs.map(j=>j.card));
+  info.textContent=jobs.length?'':'No published booklets yet.';
+  // Limit peak memory when loading image-heavy books for the first time.
+  for(const {file,card} of jobs){
+   if(id!==refreshId)return;
+   const label=card.querySelector('small');
+   try{
+    const {title,count,cover}=await details(file,sha);
+    const image=new Image();image.alt='';image.src=cover;
+    card.querySelector('.jacket').append(image);
+    card.querySelector('h2').textContent=title;
+    label.textContent=count+(count===1?' page':' pages')
+   }catch{
+    label.textContent='Preview unavailable';
+    if(id===refreshId)$('retry').hidden=false
+   }
+  }
+ }catch{
+  if(id!==refreshId)return;
+  info.textContent='Couldn’t refresh from GitHub. Please try again later.';
+  $('retry').hidden=false
+ }
+}
+function route(){
+ if(location.hash==='#admin')dashboard();
+ else{
+  document.body.classList.remove('dashboard');
+  $('shelf').hidden=true;
+  home??=sample();show(home)
+ }
+}
+$('newBook').onclick=()=>edit({id:crypto.randomUUID(),title:'',pages:[]});
+$('drafts').onclick=()=>task(library);
+$('retry').onclick=refreshShelf;
+$('studio').hidden=false;
+$('studio').onclick=()=>{
+ if(location.hash==='#admin')dashboard();
+ task(library)
+};
+// Recheck after returning from the manual GitHub upload tab.
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&$('manual')?.isConnected&&panel.open)refreshShelf()
+});
+window.addEventListener('hashchange',route);
+route();
