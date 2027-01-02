@@ -86,7 +86,12 @@ async function convertFile(f){
 const repo='IngridRuizS/folio',base='https://ingridruizs.github.io/folio/';
 function output(){
  validate();
- return shell.replace('BOOK_DATA',()=>JSON.stringify({title:draft.title,pages:draft.pages}).replaceAll('<','\\u003c'))
+ const title=esc(draft.title)+' · Folio';
+ return shell
+  .replace('BOOK_DATA',()=>JSON.stringify({title:draft.title,pages:draft.pages}).replaceAll('<','\\u003c'))
+  .replace('Create, read and share digital booklets.','Read this booklet on Folio.')
+  .replace('property="og:title" content="Folio"',()=>'property="og:title" content="'+title+'"')
+  .replace('<title>Folio</title>',()=>'<title>'+title+'</title>')
 }
 function download(name){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([output()],{type:'text/html'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
