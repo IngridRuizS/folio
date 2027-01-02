@@ -59,6 +59,18 @@ body.dashboard>header{display:flex;visibility:visible;opacity:1;pointer-events:a
 [data-dark] dialog::backdrop{background:#03061099}
 [data-dark] #toast{background:#edf1ff;color:#202531}
 [data-dark] input::placeholder{color:#a7b1c5}
+@media(min-width:681px) and (min-height:501px) and (hover:hover) and (pointer:fine){
+ :fullscreen body.immersive:not(.flow) #stage{inset:8px}
+ body.paired:not(.immersive) #stage{left:80px;right:80px}
+ @media(prefers-reduced-motion:no-preference){
+  :fullscreen body:not(.flow) #stage{transition:inset .18s ease}
+ }
+}
+#paper .pair{position:absolute;inset:0;display:flex;background:white;pointer-events:none}
+#paper .pair img{position:static;width:50%;object-position:right center}
+#paper .pair img+img{object-position:left center}
+.pair:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#0002 50%,transparent 52%)}
+#spread[aria-pressed=true]{background:#4055d4;color:white}
 </style>
 <script>
 (()=>{
@@ -90,7 +102,7 @@ body.dashboard>header{display:flex;visibility:visible;opacity:1;pointer-events:a
 <select id=appearance aria-label="Appearance"><option value=system>Use device setting</option><option value=light>Light</option><option value=dark>Dark</option></select>
 </label><button id=full aria-label="Full screen" title="Full screen"></button><button id=studio class=outline hidden></button></header>
 <main id=reader><div id=stage><div id=paper></div></div><button class=side id=prev aria-label="Previous page"></button><button class=side id=next aria-label="Next page"></button>
-<footer><div id=bar><button id=grid aria-label="All pages" title="All pages"></button><i></i><button id=back aria-label="Go back"></button><div id=count aria-live=polite></div><button id=fwd aria-label="Go forward"></button><i></i><button id=mode aria-label="Reading mode"></button></div><div id=modes hidden></div></footer></main>
+<footer><div id=bar><button id=spread hidden title="Two-page view" aria-label="Two-page view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg></button><button id=grid aria-label="All pages" title="All pages"></button><i></i><button id=back aria-label="Go back"></button><div id=count aria-live=polite></div><button id=fwd aria-label="Go forward"></button><i></i><button id=mode aria-label="Reading mode"></button></div><div id=modes hidden></div></footer></main>
 <main id=shelf hidden>
  <div class="row tools"><h1>Published booklets</h1><div class=row><button class=primary id=newBook>＋ New booklet</button><button class=outline id=drafts>My booklets</button></div></div>
  <div class=row><span id=sync role=status></span><button id=retry class=outline hidden>Retry</button></div>

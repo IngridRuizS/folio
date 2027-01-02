@@ -96,10 +96,61 @@ function renderFlow(i){
  flowObserver=observer
 }
 let flowObserver;
+const desktop=matchMedia('(min-width:681px) and (min-height:501px) and (hover:hover) and (pointer:fine)');
+let paired=false;
+function spreadControl(){
+ const button=$('spread');
+ button.hidden=!desktop.matches||scrolling()||book.pages.length<3;
+ button.setAttribute('aria-pressed',String(paired));
+ document.body.classList.toggle('paired',paired&&!scrolling())
+}
+$('spread').onclick=()=>{
+ if(turn)return;
+ paired=!paired;
+ show(book,at)
+};
+desktop.addEventListener('change',()=>{
+ if(!book)return;
+ if(paired&&!desktop.matches){
+  paired=false;
+  if(!scrolling()){turn=drag=null;busy=false;renderPages(at)}
+ }
+ spreadControl()
+});
+// The cover stands alone. Interior spreads start at zero-based indices 1, 3, 5…
+function hasPair(i){return paired&&i>0&&i+1<book.pages.length}
+function adjacent(d){
+ if(!paired||!at)return at+d;
+ return Math.max(0,at+2*d)
+}
+function pageView(i){
+ function page(n){
+  const im=pic(book.pages[n]);
+  im.alt=book.title+', page '+(n+1);
+  im.onload=size;
+  return im
+ }
+ if(!hasPair(i))return page(i);
+ const pair=document.createElement('div');
+ pair.className='pair';
+ pair.append(page(i),page(i+1));
+ return pair
+}
+function renderPages(i){
+ if(paired&&i>0&&i%2===0)i--;
+ paper.replaceChildren(pageView(i));size();
+ updateCount(i);
+ for(let d of [-1,1]){
+  const n=adjacent(d);
+  if(book.pages[n])pic(book.pages[n])
+ }
+}
 function size(){
  if(scrolling())return;
  let im=paper.firstElementChild;if(!im)return;
- let r=im.naturalWidth/im.naturalHeight||2/3,w=Math.min(stage.clientWidth,stage.clientHeight*r);
+ const ratio=image=>image.naturalWidth/image.naturalHeight||2/3;
+ let r=im.classList.contains('pair')?2*Math.max(...Array.from(im.children,ratio)):ratio(im);
+ let w=Math.min(stage.clientWidth,stage.clientHeight*r);
  paper.style.width=w+'px';paper.style.height=w/r+'px'
 }
 new ResizeObserver(size).observe(stage);
@@ -110,19 +161,20 @@ function show(b,i=0){
  if(!turning)reveal();
  book=b;at=i;turn=drag=null;busy=false;panel.close();$('modes').hidden=true;
  $('title').textContent=b.title;document.title=b.title+' · Folio';
+ if(b.pages.length<3)paired=false;
+ spreadControl();
  if(scrolling())return renderFlow(i);
- let im=pic(b.pages[i]);im.alt=b.title+', page '+(i+1);im.onload=size;paper.replaceChildren(im);size();
- updateCount(i);
- for(let n of [i-1,i+1])if(b.pages[n])pic(b.pages[n])
+ renderPages(i)
 }
 function updateCount(i){
  at=i;
- $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=i===book.pages.length-1;
- $('count').innerHTML=(i+1)+' <small> / '+book.pages.length+'</small>';
+ $('prev').disabled=$('back').disabled=!i;$('next').disabled=$('fwd').disabled=!book.pages[scrolling()?i+1:adjacent(1)];
+ $('count').innerHTML=(i+1)+(!scrolling()&&hasPair(i)?'–'+(i+2):'')+' <small> / '+book.pages.length+'</small>';
 }
 function start(d){
- if(!book?.pages[at+d]||busy)return false;
- let old=paper.firstElementChild,fresh=pic(book.pages[at+d]),fold=document.createElement('div');
+ const target=adjacent(d);
+ if(!book?.pages[target]||busy)return false;
+ let old=paper.firstElementChild,fresh=pageView(target),fold=document.createElement('div');
  fold.className='sheet';paper.prepend(fresh);paper.append(fold);turn={d,old,fresh,fold,p:0};return true
 }
 function paint(p){
@@ -139,7 +191,7 @@ function finish(commit){
  let state=turn;if(!state)return;busy=true;
  let t0=performance.now(),from=state.p,to=commit?1:0;
  function tick(t){if(turn!==state)return;let f=mode==='Instant'?1:Math.min(1,(t-t0)/((mode==='Slide'?285:550)*Math.abs(to-from)+1));
- paint(from+(to-from)*(.5-.5*Math.cos(Math.PI*f)));if(f<1)requestAnimationFrame(tick);else show(book,at+(commit?state.d:0))}
+ paint(from+(to-from)*(.5-.5*Math.cos(Math.PI*f)));if(f<1)requestAnimationFrame(tick);else show(book,commit?adjacent(state.d):at)}
  requestAnimationFrame(tick)
 }
 function go(d){if(book&&scrolling())return jump(at+d);if(!turn&&start(d))finish(true)}
@@ -218,7 +270,7 @@ stage.addEventListener('touchend',e=>{
 },{passive:true});
 stage.addEventListener('touchcancel',()=>{if(drag?.touch)cancelGesture()},{passive:true});
 document.onkeydown=e=>{if(panel.open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('modes').hidden=true};
-$('grid').onclick=()=>{if(!book||turn)return;modal('Pages','<div class=grid id=tiles></div>');book.pages.forEach((src,i)=>{let b=document.createElement('button');b.className='tile'+(at===i?' selected':'');let im=pic(src);im.loading='lazy';b.append(im,''+(i+1));b.onclick=()=>show(book,i);$('tiles').append(b)})};
+$('grid').onclick=()=>{if(!book||turn)return;modal('Pages','<div class=grid id=tiles></div>');book.pages.forEach((src,i)=>{let b=document.createElement('button');b.className='tile'+((at===i||(!scrolling()&&hasPair(at)&&i===at+1))?' selected':'');let im=pic(src);im.loading='lazy';b.append(im,''+(i+1));b.onclick=()=>show(book,i);$('tiles').append(b)})};
 function modes(){ $('mode').innerHTML=(scrolling()?'Scroll':icon(mode)+mode)+icon('down');$('modes').replaceChildren();for(let name of readingModes){let b=document.createElement('button');b.textContent=name;if(mode===name)b.className='selected';b.onclick=()=>{if(turn)return;
  let change=mode!==name;
  mode=name;
