@@ -37,8 +37,8 @@ body.dashboard>header{display:flex;visibility:visible;opacity:1;pointer-events:a
 #publications h2{font-size:16px;overflow-wrap:anywhere;margin:15px 0 5px}
 #publications small,#sync{color:#596477}
 #publications small{margin-bottom:16px}
-#publications .row{margin-top:auto;padding-top:8px;border-top:1px solid #eee;justify-content:space-between;color:#4055d4;font-weight:600;font-size:14px}
-#publications button{padding:10px 4px}
+#publications .row{gap:2px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid #eee;justify-content:space-between;color:#4055d4;font-weight:600;font-size:14px}
+#publications button{padding:10px 2px}
 @media(max-width:680px){#shelf{padding-top:84px}#publications{gap:12px;grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}#publications article{padding:10px}.jacket{height:172px;padding:10px}.jacket img{max-height:152px}#publications .row{gap:2px;font-size:13px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 32 32" stroke="none" style="stroke:none;fill:currentColor"><path d="M1 6q7 0 13 5v18q-6-5-13-5zM17 11q6-5 14-5v18q-7 0-14 5zM16 8l-5-4 11-3z"/></svg>Folio</div><div id=title></div><div class=space></div><button id=full aria-label="Full screen" title="Full screen"></button><button id=studio class=outline hidden></button></header>

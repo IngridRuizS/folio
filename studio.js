@@ -1,3 +1,4 @@
+import qrcode from 'qrcode-generator';
 import * as pdf from 'pdfjs-dist/build/pdf.mjs';
 import * as docx from 'docx-preview';
 import capture from 'html2canvas';
@@ -90,11 +91,32 @@ function output(){
 function download(name){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([output()],{type:'text/html'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+function downloadQR(url,title){
+ const qr=qrcode(0,'M');
+ qr.addData(url);
+ qr.make();
+ // Four clear modules around the code and whole pixels for crisp printing.
+ const size=qr.getModuleCount(),scale=20;
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=(size+8)*scale;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='white';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='black';
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)
+ }
+ const link=document.createElement('a');
+ link.href=canvas.toDataURL('image/png');
+ link.download=title+'-QR.png';
+ link.click()
+}
 async function publish(){
  await save();
  let filename='book-'+draft.id+'.html',url=base+filename;
  let status=$('status');
- status.innerHTML='<strong>Publish on GitHub</strong><br>Anyone can see these pages and their history. A new version uses the same link. Your draft stays on this device.<br><button id=manual class=outline>Download for GitHub</button> <a target="_blank" rel="noopener" href="https://github.com/'+repo+'/upload/main">Open GitHub upload ↗</a><br>Upload the downloaded file with its original name and choose Commit changes. GitHub sign-in is required.<br><br><strong>Reader link after deployment</strong><input id=url style="width:100%" readonly><button id=copy>Copy link</button><a id=visit target="_blank" rel="noopener">Check link ↗</a>';
+ status.innerHTML='<strong>Publish on GitHub</strong><br>Anyone can see these pages and their history. A new version uses the same link. Your draft stays on this device.<br><button id=manual class=outline>Download for GitHub</button> <a target="_blank" rel="noopener" href="https://github.com/'+repo+'/upload/main">Open GitHub upload ↗</a><br>Upload the downloaded file with its original name and choose Commit changes. GitHub sign-in is required.<br><br><strong>Reader link after deployment</strong><input id=url style="width:100%" readonly><button id=copy>Copy link</button><a id=visit target="_blank" rel="noopener">Check link ↗</a> <button id=downloadQR>Download QR code</button>';
+ $('downloadQR').onclick=()=>downloadQR(url,draft.title);
  $('manual').onclick=()=>download(filename);$('url').value=$('visit').href=url;
  $('copy').onclick=()=>task(async()=>{await navigator.clipboard.writeText(url);say('Link copied')});
  if(location.protocol==='file:'||location.origin==='https://ingridruizs.github.io'){
@@ -162,12 +184,13 @@ async function details(file,revision){
 }
 function publication(file){
  const card=document.createElement('article'),url=base+encodeURIComponent(file.path);
- card.innerHTML='<a target="_blank" rel="noopener"><div class="jacket"></div><h2></h2></a><small>Loading…</small><div class="row"><a target="_blank" rel="noopener">Read ↗</a><button>Copy link</button></div>';
+ card.innerHTML='<a target="_blank" rel="noopener"><div class="jacket"></div><h2></h2></a><small>Loading…</small><div class="row"><a target="_blank" rel="noopener">Read</a><button title="Copy link">Copy</button><button title="Download QR code" aria-label="Download QR code">QR code</button></div>';
  for(const a of card.querySelectorAll('a'))a.href=url;
  card.querySelector('h2').textContent=file.path.slice(0,-5);
- const copy=card.querySelector('button');
+ const [copy,qr]=card.querySelectorAll('button');
+ qr.onclick=()=>downloadQR(url,card.querySelector('h2').textContent);
  copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(url);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy link',1800)}
+  try{await navigator.clipboard.writeText(url);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1800)}
   catch{prompt('Copy this booklet link',url)}
  };
  return card
